@@ -384,20 +384,35 @@
             }
         };
         
-        const barChartOptions = JSON.parse(JSON.stringify(chartOptionsBase)); // Deep copy
-        barChartOptions.indexAxis = 'y'; // For horizontal bar chart
-        barChartOptions.scales.y.ticks.callback = function(value, index, values) {
-            // This callback is for the tick labels on the y-axis
-            // The labels are already processed (wrapped) when passed to chartData.labels
-            // So, if chartData.labels[index] is an array, Chart.js should handle it.
-            // If not, we might need to join it here for display if Chart.js doesn't auto-join arrays for axis ticks.
-            // However, Chart.js typically expects strings for tick labels.
-            // The wrapLabel function returns an array if wrapping occurs.
-            // Let's ensure it's a string for the axis.
-            const label = this.getLabelForValue(value); // Gets the original label for the tick
-            return Array.isArray(label) ? label.join('\n') : label; // Join with newline for axis display
+        const barChartOptions = {
+            ...chartOptionsBase,
+            indexAxis: 'y', // For horizontal bar chart
+            plugins: {
+                ...chartOptionsBase.plugins,
+                tooltip: {
+                    ...chartOptionsBase.plugins.tooltip,
+                    callbacks: {
+                        ...chartOptionsBase.plugins.tooltip.callbacks
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    ...chartOptionsBase.scales.y,
+                    ticks: {
+                        ...chartOptionsBase.scales.y.ticks,
+                        callback: function(value, index, values) {
+                            const label = this.getLabelForValue(value);
+                            return Array.isArray(label) ? label.join('\n') : label;
+                        }
+                    }
+                },
+                x: {
+                    ...chartOptionsBase.scales.x,
+                    beginAtZero: true
+                }
+            }
         };
-         barChartOptions.scales.x.beginAtZero = true;
 
 
         window.onload = function() {
